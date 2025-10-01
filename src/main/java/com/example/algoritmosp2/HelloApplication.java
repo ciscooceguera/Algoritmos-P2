@@ -10,8 +10,12 @@ import java.io.IOException;
 public class HelloApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("hello-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
+        var url = HelloApplication.class.getResource("IntefazMain.fxml");
+        if (url == null) {
+            throw new IllegalStateException("No se encontró FXML en resources/com/example/algoritmosp2/interfazPandemia.fxml");
+        }
+        FXMLLoader fxmlLoader = new FXMLLoader(url);
+        Scene scene = new Scene(fxmlLoader.load(), 545, 712);
         stage.setTitle("Hello!");
         stage.setScene(scene);
         stage.show();
