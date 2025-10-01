@@ -4,13 +4,10 @@
 
 <VBox spacing="8" style="-fx-background-color: #4E342E; -fx-padding: 10;" xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.algoritmosp2.InterfazMainController">
 
-    <!-- Arriba: InterfazActualidad -->
     <fx:include fx:id="interfazActualidad" source="interfazActualidad.fxml" />
 
-    <!-- Centro: PanelIntermedio (debería crecer) -->
     <fx:include fx:id="panelIntermedio" source="panel_intermedio.fxml" VBox.vgrow="ALWAYS" />
 
-    <!-- Abajo: PanelPandemia -->
     <fx:include fx:id="panelPandemia" source="interfazPandemia.fxml" />
 
 </VBox>
