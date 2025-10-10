@@ -9,7 +9,7 @@ public class SimulacionPandemia {
     private static final double LLEGADA_MAX = 1;
     private static final double TIEMPO_COBRO_MIN = 3;
     private static final double TIEMPO_COBRO_MAX = 5;
-    private static final double T_MAX_LLEGADAS = 600;
+    private static final double T_MAX_LLEGADAS = 50;
     private static final int TOTAL_CAJAS = 12;
     private static final int CAP_FILA_CAJA = 3;
     // Parámetros simulación
@@ -23,7 +23,7 @@ public class SimulacionPandemia {
     private int clientesAtendidos = 0;
     private double sumaEsperas = 0.0;
     private double sumaCobros = 0.0;
-    private final Random rng = new Random(12345);
+    private final Random rng = new Random();
     // Controladores para la velocidad de simulación
     private volatile double velocidad = 1.0;
     private Thread hilo;
@@ -42,7 +42,7 @@ public class SimulacionPandemia {
         for (int i = 0; i < TOTAL_CAJAS; i++) {
             cajas[i] = new Caja(i);
             colasPorCaja[i] = new ColaCircular<>(CAP_FILA_CAJA);
-            if (i < 4) cajas[i].abrir();
+            if (i < 4) cajas[i].abrir(0.0);
         }
     }
     // Generación randoms
@@ -117,7 +117,7 @@ public class SimulacionPandemia {
     private int abrirCajaSiguiente(){
         for (int i = 0; i < TOTAL_CAJAS; i++) {
             if (!cajas[i].estaAbierta()){
-                cajas[i].abrir();
+                cajas[i].abrir(t);
                 return i;
             }
         }
@@ -250,6 +250,14 @@ public class SimulacionPandemia {
         if (clientesAtendidos > 0) {
             resumen.append(String.format(Locale.US, "Espera promedio: %.3f min%n", (sumaEsperas / clientesAtendidos)));
             resumen.append(String.format(Locale.US, "Servicio promedio: %.3f min%n", (sumaCobros / clientesAtendidos)));
+        }
+        resumen.append("\n=== Resumen por caja ===\n");
+        int count = 0;
+        for (Caja caja : cajas) {
+            count++;
+            resumen.append("Caja ").append(count + ", Clientes: " + caja.getClientesAtendidos() + ", ").
+                    append(String.format(Locale.US, " %.3f min%n", (caja.getTiempo(t))));
+
         }
         return resumen.toString();
     }

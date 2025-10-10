@@ -49,4 +49,14 @@ public class Caja {
         tFinCobro = Double.POSITIVE_INFINITY;
         clientesAtendidos++;
     }
+    public double getTiempo(double tiempoActual) {
+        if (abierta) {
+            return tiempoActual - tAbiertaDesde;
+        } else {
+            return tAbiertaAcum;
+        }
+    }
+    public int getClientesAtendidos() {
+        return clientesAtendidos;
+    }
 }

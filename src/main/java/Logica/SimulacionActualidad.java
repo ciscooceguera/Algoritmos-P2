@@ -5,11 +5,12 @@ import java.util.Random;
 
 public class SimulacionActualidad {
     // Parámetros
-    private static final double LLEGADA_MIN = 0.1;
-    private static final double LLEGADA_MAX = 0.5;
+    private static final double LLEGADA_MIN = 0.5;
+    private static final double LLEGADA_MAX = 1;
     private static final double TIEMPO_COBRO_MIN = 3;
     private static final double TIEMPO_COBRO_MAX = 5;
-    private static final double T_MAX_LLEGADAS = 600;
+    private static final double T_MAX_LLEGADAS = 50;
+    private static final int CAP_FILA_CAJA = 3;
     // Tiempos
     private double t = 0.0; // tiempo
     private double tProxLlegada;
@@ -22,7 +23,7 @@ public class SimulacionActualidad {
     private int clientesAtendidos = 0;
     private double sumaEsperas = 0.0;
     private double sumaCobros = 0.0;
-    private final Random rng = new Random(12345);
+    private final Random rng = new Random();
     // Control de la simulación
     private volatile double velocidad = 1.0;
     private Thread hilo;
@@ -42,7 +43,7 @@ public class SimulacionActualidad {
             cajas[i] = new Caja(i);
             colasPorCaja[i] = new ColaCircular<>(1000);
             if (i < 4){
-                cajas[i].abrir();
+                cajas[i].abrir(0.0);
             }
         }
     }
@@ -69,7 +70,6 @@ public class SimulacionActualidad {
                 double tFinMin = getMinTiempoDeCobro();
                 double tSiguiente = Math.min(tProxLlegada, tFinMin);
                 double tPrev = t;
-
                 if (tSiguiente > T_MAX_LLEGADAS) {
                     long pausaMs = (long) Math.max(1, (T_MAX_LLEGADAS - t) / velocidad * 1000);
                     try { Thread.sleep(pausaMs); } catch (InterruptedException e) { return; }
@@ -109,7 +109,7 @@ public class SimulacionActualidad {
     private int abrirCajaSiguiente(){
         for (int i = 0; i < TOTAL_CAJAS; i++) {
             if (!cajas[i].estaAbierta()){
-                cajas[i].abrir();
+                cajas[i].abrir(t);
                 return i;
             }
         }
@@ -159,7 +159,7 @@ public class SimulacionActualidad {
                     idx = 0;
                 }
             }else{
-                if (colasPorCaja[idx].size() > 3) {
+                if (colasPorCaja[idx].size() >= CAP_FILA_CAJA) {
                     int nuevaCaja = abrirCajaSiguiente();
                     if (nuevaCaja != -1){
                         idx = getIdxCajaAbiertaColaMin();
@@ -225,6 +225,14 @@ public class SimulacionActualidad {
         if (clientesAtendidos > 0) {
             resumen.append(String.format(Locale.US, "Espera promedio: %.3f min%n", (sumaEsperas / clientesAtendidos)));
             resumen.append(String.format(Locale.US, "Servicio promedio: %.3f min%n", (sumaCobros / clientesAtendidos)));
+            resumen.append("\n=== Resumen por caja ===\n");
+            int count = 0;
+            for (Caja caja : cajas) {
+                count++;
+                resumen.append("Caja ").append(count + ", Clientes: " + caja.getClientesAtendidos() + ", ").
+                        append(String.format(Locale.US, " %.3f min%n", (caja.getTiempo(t))));
+
+            }
         }
         return resumen.toString();
     }
@@ -256,4 +264,5 @@ public class SimulacionActualidad {
         }
         return numClientesPorCaja;
     }
+
 }
